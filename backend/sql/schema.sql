@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS books (
   category_id INT UNSIGNED NOT NULL,
   stock       INT UNSIGNED NOT NULL DEFAULT 0,   -- eksemplar yang tersedia dipinjam
   description TEXT NULL,
+  source_url  VARCHAR(500) NULL,                 -- tautan sumber bacaan (opsional)
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),

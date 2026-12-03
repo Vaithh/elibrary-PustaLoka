@@ -26,6 +26,18 @@ export const bookBody = z.object({
   categoryId: z.coerce.number().int().positive('Kategori wajib dipilih.'),
   stock: z.coerce.number().int().min(0, 'Stok tidak boleh negatif.').max(100000),
   description: z.string().trim().max(5000).optional().default(''),
+  // Tautan sumber bacaan; hanya http/https agar tidak bisa diisi javascript: dsb.
+  sourceUrl: z.preprocess(
+    (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+    z
+      .string()
+      .trim()
+      .max(500)
+      .regex(/^https?:\/\//i, 'Tautan harus diawali http:// atau https://')
+      .nullable()
+      .optional()
+      .default(null)
+  ),
 });
 
 export const categoryBody = z.object({

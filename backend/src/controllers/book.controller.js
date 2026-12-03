@@ -4,7 +4,7 @@ import { likeContains } from '../utils/like.js';
 import { paginationMeta } from '../validators/common.js';
 
 const SELECT = `SELECT b.id, b.title, b.author, b.publisher, b.year, b.isbn,
-    b.category_id AS categoryId, c.name AS categoryName, b.stock, b.description,
+    b.category_id AS categoryId, c.name AS categoryName, b.stock, b.description, b.source_url AS sourceUrl,
     b.created_at AS createdAt, b.updated_at AS updatedAt
   FROM books b JOIN categories c ON c.id = b.category_id`;
 
@@ -63,9 +63,9 @@ export async function create(req, res) {
   const b = req.valid.body;
   try {
     const [r] = await pool.query(
-      `INSERT INTO books (title, author, publisher, \`year\`, isbn, category_id, stock, description)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [b.title, b.author, b.publisher, b.year, b.isbn, b.categoryId, b.stock, b.description]
+      `INSERT INTO books (title, author, publisher, \`year\`, isbn, category_id, stock, description, source_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [b.title, b.author, b.publisher, b.year, b.isbn, b.categoryId, b.stock, b.description, b.sourceUrl]
     );
     res.status(201).json({ data: await findOne(r.insertId) });
   } catch (err) {
@@ -79,8 +79,8 @@ export async function update(req, res) {
   try {
     const [r] = await pool.query(
       `UPDATE books SET title = ?, author = ?, publisher = ?, \`year\` = ?, isbn = ?,
-              category_id = ?, stock = ?, description = ? WHERE id = ?`,
-      [b.title, b.author, b.publisher, b.year, b.isbn, b.categoryId, b.stock, b.description, id]
+              category_id = ?, stock = ?, description = ?, source_url = ? WHERE id = ?`,
+      [b.title, b.author, b.publisher, b.year, b.isbn, b.categoryId, b.stock, b.description, b.sourceUrl, id]
     );
     if (r.affectedRows === 0) throw new AppError(404, 'Buku tidak ditemukan.');
   } catch (err) {
