@@ -14,7 +14,7 @@ npm run dev                   # http://localhost:5000
 
 Perintah lain: `npm run db:migrate` (buat skema, aman diulang) · `npm run db:seed` · `npm start` (production).
 
-Akun contoh setelah seed: `admin@PustaLoka.com / admin123`, `budi@mail.com / budi123`, `siti@mail.com / siti123`, `ahmad@mail.com / ahmad123`.
+Akun contoh setelah seed: `admin@elibrary.com / admin123`, `budi@mail.com / budi123`, `siti@mail.com / siti123`, `ahmad@mail.com / ahmad123`.
 Seed dan `--fresh` otomatis menolak berjalan jika `NODE_ENV=production`.
 
 ### Tes
@@ -22,10 +22,10 @@ Seed dan `--fresh` otomatis menolak berjalan jika `NODE_ENV=production`.
 Tes menulis data ke database, jadi pakai database terpisah:
 
 ```bash
-DB_NAME=PustaLoka_test npm run db:reset
-DB_NAME=PustaLoka_test npm test
+DB_NAME=elibrary_test npm run db:reset
+DB_NAME=elibrary_test npm test
 ```
-(Windows PowerShell: `$env:DB_NAME="PustaLoka_test"; npm run db:reset; npm test`.) Reset ulang sebelum mengulang tes.
+(Windows PowerShell: `$env:DB_NAME="elibrary_test"; npm run db:reset; npm test`.) Reset ulang sebelum mengulang tes.
 
 ## Format respons
 

@@ -19,7 +19,7 @@ const categories = [
 
 // Kata sandi sama dengan dummyUsers.js di frontend. HANYA untuk pengembangan.
 const users = [
-  [1, 'Admin Perpustakaan', 'admin@PustaLoka.com', 'admin123', 'admin'],
+  [1, 'Admin Perpustakaan', 'admin@elibrary.com', 'admin123', 'admin'],
   [2, 'Budi Santoso', 'budi@mail.com', 'budi123', 'member'],
   [3, 'Siti Nurhaliza', 'siti@mail.com', 'siti123', 'member'],
   [4, 'Ahmad Rizky', 'ahmad@mail.com', 'ahmad123', 'member'],
@@ -87,5 +87,5 @@ await withTransaction(async (conn) => {
 });
 
 console.log(`Seed selesai: ${categories.length} kategori, ${users.length} pengguna, ${books.length} buku, ${loans.length} peminjaman.`);
-console.log('Akun demo: admin@PustaLoka.com / admin123, budi@mail.com / budi123 (khusus development).');
+console.log('Akun demo: admin@elibrary.com / admin123, budi@mail.com / budi123 (khusus development).');
 await pool.end();

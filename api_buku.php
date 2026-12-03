@@ -2,7 +2,7 @@
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
 
-$koneksi = new mysqli("localhost", "root", "", "PustaLoka_db");
+$koneksi = new mysqli("localhost", "root", "", "elibrary_db");
 $koneksi->set_charset("utf8mb4");
 
 $sql = "SELECT b.id_buku AS id, b.judul, b.penulis, k.id_kategori, k.nama_kategori AS kategori, b.status, b.sumber_url

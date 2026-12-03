@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-$koneksi = new mysqli("localhost", "root", "", "PustaLoka_db");
+$koneksi = new mysqli("localhost", "root", "", "elibrary_db");
 if ($koneksi->connect_error) {
     http_response_code(500);
     echo json_encode(["success" => false, "message" => "Koneksi database gagal: " . $koneksi->connect_error]);

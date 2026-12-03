@@ -82,7 +82,7 @@ const Masuk = () => {
           <div className="bg-paper border border-gray-200 rounded-xl p-4 mt-6">
             <h2 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2.5">Akun Demo</h2>
             <div className="space-y-2 text-xs text-gray-500">
-              <div className="flex justify-between items-center"><span className="font-semibold text-gray-600">Admin</span><code className="bg-gray-100 px-2 py-0.5 rounded text-[11px]">admin@PustaLoka.com / admin123</code></div>
+              <div className="flex justify-between items-center"><span className="font-semibold text-gray-600">Admin</span><code className="bg-gray-100 px-2 py-0.5 rounded text-[11px]">admin@elibrary.com / admin123</code></div>
               <div className="flex justify-between items-center"><span className="font-semibold text-gray-600">Anggota</span><code className="bg-gray-100 px-2 py-0.5 rounded text-[11px]">budi@mail.com / budi123</code></div>
             </div>
           </div>
