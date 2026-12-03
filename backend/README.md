@@ -1,6 +1,6 @@
-# ELibrary — Backend
+# PustaLoka — Backend
 
-REST API untuk ELibrary. **Express 5 · MySQL (mysql2) · JWT · bcrypt · Zod**.
+REST API untuk PustaLoka. **Express 5 · MySQL (mysql2) · JWT · bcrypt · Zod**.
 
 ## Menjalankan
 

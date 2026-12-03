@@ -9,7 +9,7 @@ const Footer = () => {
           <div className="sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2.5 mb-4">
               <span className="bg-violet-600 text-white w-8 h-8 rounded-lg flex items-center justify-center text-sm">📚</span>
-              <span className="text-white font-display font-bold text-lg">ELibrary</span>
+              <span className="text-white font-display font-bold text-lg">PustaLoka</span>
             </div>
             <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
               Sistem Informasi Perpustakaan Digital Universitas Gunadarma untuk memudahkan pengelolaan dan peminjaman buku.
@@ -37,12 +37,12 @@ const Footer = () => {
             <ul className="space-y-2.5 text-sm text-gray-500">
               <li>Universitas Gunadarma</li>
               <li>React.js + Express.js + MySQL</li>
-              <li>© 2026 ELibrary</li>
+              <li>© 2026 PustaLoka</li>
             </ul>
           </div>
         </div>
         <div className="border-t border-white/[0.07] mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-600">
-          <span>© 2026 ELibrary — Universitas Gunadarma</span>
+          <span>© 2026 PustaLoka — Universitas Gunadarma</span>
           <div className="flex items-center gap-4">
             <Link to="/" className="hover:text-violet-400 transition-colors">Beranda</Link>
             <Link to="/katalog" className="hover:text-violet-400 transition-colors">Katalog</Link>

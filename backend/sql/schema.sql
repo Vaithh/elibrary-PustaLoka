@@ -1,4 +1,4 @@
--- ELibrary schema (MySQL 8 / MariaDB 10.5+)
+-- PustaLoka schema (MySQL 8 / MariaDB 10.5+)
 -- Semua waktu disimpan dalam UTC.
 
 CREATE TABLE IF NOT EXISTS users (

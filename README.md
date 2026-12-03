@@ -1,4 +1,4 @@
-# ELibrary - Sistem Informasi Perpustakaan Digital
+# PustaLoka - Sistem Informasi Perpustakaan Digital
 
 Sistem informasi perpustakaan digital berbasis web yang dirancang untuk mempermudah pengelolaan data buku, peminjaman, pengembalian, serta pencarian katalog pustaka secara efisien dan terstruktur.
 

@@ -38,7 +38,7 @@ const Masuk = () => {
         <div className="relative max-w-md">
           <div className="flex items-center gap-2.5 mb-10">
             <span className="bg-violet-600 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg">📚</span>
-            <span className="text-white font-display font-bold text-2xl">ELibrary</span>
+            <span className="text-white font-display font-bold text-2xl">PustaLoka</span>
           </div>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-white leading-snug">
             Akses koleksi buku<br />digital <em className="text-violet-300 not-italic">kapan saja.</em>
@@ -56,7 +56,7 @@ const Masuk = () => {
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
             <span className="bg-violet-600 text-white w-8 h-8 rounded-lg flex items-center justify-center text-sm">📚</span>
-            <span className="text-gray-900 font-display font-bold text-lg">ELibrary</span>
+            <span className="text-gray-900 font-display font-bold text-lg">PustaLoka</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-gray-900">Masuk ke akun Anda</h1>
           <p className="text-sm text-gray-500 mt-1.5">Masukkan email dan kata sandi untuk melanjutkan</p>

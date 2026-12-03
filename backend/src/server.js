@@ -11,7 +11,7 @@ try {
 }
 
 const server = app.listen(env.PORT, () => {
-  console.log(`ELibrary API berjalan di http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  console.log(`PustaLoka API berjalan di http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
 const shutdown = (signal) => {

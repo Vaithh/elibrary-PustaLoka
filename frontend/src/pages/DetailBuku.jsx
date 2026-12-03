@@ -102,7 +102,7 @@ const DetailBuku = () => {
               <p className="text-base text-gray-600 mt-1">Penulis: <span className="font-medium text-gray-800">{book.penulis}</span></p>
 
               <p className="text-sm text-gray-500 mt-5 leading-relaxed">
-                Buku kategori <strong>{book.kategori}</strong> karya <strong>{book.penulis}</strong> tersedia dalam koleksi digital ELibrary. Anda dapat langsung membuka sumber bacaan atau mencatat peminjaman ke akun Anda.
+                Buku kategori <strong>{book.kategori}</strong> karya <strong>{book.penulis}</strong> tersedia dalam koleksi digital PustaLoka. Anda dapat langsung membuka sumber bacaan atau mencatat peminjaman ke akun Anda.
               </p>
             </div>
 

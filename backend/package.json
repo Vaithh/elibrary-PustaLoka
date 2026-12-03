@@ -2,7 +2,7 @@
   "name": "elibrary-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "REST API untuk ELibrary - Sistem Informasi Perpustakaan Digital",
+  "description": "REST API untuk PustaLoka - Sistem Informasi Perpustakaan Digital",
   "type": "module",
   "engines": {
     "node": ">=18.18"

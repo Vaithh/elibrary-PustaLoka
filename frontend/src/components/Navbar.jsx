@@ -35,7 +35,7 @@ const Navbar = () => {
         <div className="flex items-center justify-between h-16">
           <Link to="/" onClick={closeMenu} className="flex items-center gap-2.5 text-lg font-bold hover:opacity-90 transition-opacity">
             <span className="bg-violet-600 text-white w-8 h-8 rounded-lg flex items-center justify-center text-sm">📚</span>
-            <span className="font-display">ELibrary</span>
+            <span className="font-display">PustaLoka</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-8 text-sm">
