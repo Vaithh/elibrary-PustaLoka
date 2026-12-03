@@ -1,0 +1,57 @@
+import { Link } from 'react-router-dom'
+
+const Footer = () => {
+  return (
+    <footer className="bg-navy text-gray-400 relative overflow-hidden">
+      <div className="hero-dots absolute inset-0 pointer-events-none" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="sm:col-span-2 lg:col-span-1">
+            <div className="flex items-center gap-2.5 mb-4">
+              <span className="bg-violet-600 text-white w-8 h-8 rounded-lg flex items-center justify-center text-sm">📚</span>
+              <span className="text-white font-display font-bold text-lg">ELibrary</span>
+            </div>
+            <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
+              Sistem Informasi Perpustakaan Digital Universitas Gunadarma untuk memudahkan pengelolaan dan peminjaman buku.
+            </p>
+          </div>
+          <div>
+            <h4 className="text-white text-[10px] font-bold uppercase tracking-[0.15em] mb-4">Navigasi</h4>
+            <ul className="space-y-2.5 text-sm">
+              <li><Link to="/" className="text-gray-500 hover:text-violet-400 transition-colors">Beranda</Link></li>
+              <li><Link to="/katalog" className="text-gray-500 hover:text-violet-400 transition-colors">Katalog Buku</Link></li>
+              <li><Link to="/masuk" className="text-gray-500 hover:text-violet-400 transition-colors">Masuk</Link></li>
+              <li><Link to="/daftar" className="text-gray-500 hover:text-violet-400 transition-colors">Daftar</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-white text-[10px] font-bold uppercase tracking-[0.15em] mb-4">Layanan</h4>
+            <ul className="space-y-2.5 text-sm">
+              <li><Link to="/katalog" className="text-gray-500 hover:text-violet-400 transition-colors">Pencarian Buku</Link></li>
+              <li><Link to="/masuk" className="text-gray-500 hover:text-violet-400 transition-colors">Peminjaman</Link></li>
+              <li><Link to="/daftar" className="text-gray-500 hover:text-violet-400 transition-colors">Pendaftaran Anggota</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4 className="text-white text-[10px] font-bold uppercase tracking-[0.15em] mb-4">Informasi</h4>
+            <ul className="space-y-2.5 text-sm text-gray-500">
+              <li>Universitas Gunadarma</li>
+              <li>React.js + Express.js + MySQL</li>
+              <li>© 2026 ELibrary</li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/[0.07] mt-10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-600">
+          <span>© 2026 ELibrary — Universitas Gunadarma</span>
+          <div className="flex items-center gap-4">
+            <Link to="/" className="hover:text-violet-400 transition-colors">Beranda</Link>
+            <Link to="/katalog" className="hover:text-violet-400 transition-colors">Katalog</Link>
+            <Link to="/masuk" className="hover:text-violet-400 transition-colors">Masuk</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+export default Footer
