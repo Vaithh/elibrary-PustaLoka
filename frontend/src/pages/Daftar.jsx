@@ -21,14 +21,14 @@ const Daftar = () => {
     if (password !== confirmPassword) return setError('Konfirmasi kata sandi tidak cocok.')
 
     setLoading(true)
-    const success = await register(name.trim(), email.trim(), password)
+    const result = await register(name.trim(), email.trim(), password)
     setLoading(false)
 
-    if (success) {
+    if (result.ok) {
       toast.success('Pendaftaran berhasil!')
       navigate('/')
     } else {
-      setError('Email sudah terdaftar.')
+      setError(result.message)
     }
   }
 

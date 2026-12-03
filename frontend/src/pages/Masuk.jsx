@@ -19,14 +19,14 @@ const Masuk = () => {
     if (!email.trim() || !password) return setError('Email dan kata sandi wajib diisi.')
 
     setLoading(true)
-    const success = await login(email, password)
+    const result = await login(email, password)
     setLoading(false)
 
-    if (success) {
+    if (result.ok) {
       toast.success('Berhasil masuk!')
       navigate('/')
     } else {
-      setError('Email atau kata sandi salah.')
+      setError(result.message)
     }
   }
 

@@ -1,22 +1,25 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { toast } from 'react-toastify'
-import { API_BASE_URL } from '../../config/api'
+import { api } from '../../config/api'
 
 const KelolaPeminjaman = () => {
   const [borrowings, setBorrowings] = useState([])
   const [filterStatus, setFilterStatus] = useState('semua')
+  const [page, setPage] = useState(1)
+  const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
 
   const fetchAllBorrowings = useCallback(() => {
     setLoading(true)
-    fetch(`${API_BASE_URL}/backend/api_peminjaman.php`)
-      .then((res) => res.json())
-      .then((data) => {
-        setBorrowings(Array.isArray(data) ? data : [])
-        setLoading(false)
+    api
+      .get('/borrowings', { status: filterStatus, page, limit: 20 })
+      .then((res) => {
+        setBorrowings(res.data)
+        setTotalPages(res.meta.totalPages)
       })
-      .catch(() => setLoading(false))
-  }, [])
+      .catch((err) => toast.error(err.message))
+      .finally(() => setLoading(false))
+  }, [filterStatus, page])
 
   useEffect(() => {
     fetchAllBorrowings()
@@ -24,30 +27,15 @@ const KelolaPeminjaman = () => {
 
   const handleReturn = async (item) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/backend/api_peminjaman.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'kembalikan',
-          id: item.id,
-          bookId: item.bookId,
-        }),
-      })
-      const data = await res.json()
-      if (res.ok && data.success) {
-        toast.success('Status peminjaman diperbarui menjadi dikembalikan.')
-        fetchAllBorrowings()
-      } else {
-        toast.error('Gagal memperbarui status.')
-      }
-    } catch {
-      toast.error('Koneksi ke server gagal.')
+      await api.patch(`/borrowings/${item.id}/return`)
+      toast.success('Status peminjaman diperbarui menjadi dikembalikan.')
+      fetchAllBorrowings()
+    } catch (err) {
+      toast.error(err.message)
     }
   }
 
-  const filtered = borrowings.filter((b) =>
-    filterStatus === 'semua' ? true : b.status === filterStatus
-  )
+  const filtered = borrowings
 
   const formatDate = (str) =>
     str ? new Date(str).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'
@@ -65,7 +53,7 @@ const KelolaPeminjaman = () => {
             {['semua', 'dipinjam', 'terlambat', 'dikembalikan'].map((st) => (
               <button
                 key={st}
-                onClick={() => setFilterStatus(st)}
+                onClick={() => { setFilterStatus(st); setPage(1) }}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold capitalize cursor-pointer ${
                   filterStatus === st
                     ? 'bg-primary text-white'
@@ -133,6 +121,26 @@ const KelolaPeminjaman = () => {
             </table>
           </div>
         </div>
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-3 mt-4 text-sm">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1}
+              className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white disabled:opacity-40 cursor-pointer"
+            >
+              ← Sebelumnya
+            </button>
+            <span className="text-gray-500">Halaman {page} dari {totalPages}</span>
+            <button
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={page === totalPages}
+              className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white disabled:opacity-40 cursor-pointer"
+            >
+              Berikutnya →
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

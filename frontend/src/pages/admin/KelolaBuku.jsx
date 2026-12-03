@@ -1,50 +1,63 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { toast } from 'react-toastify'
-import { categories } from '../../data/dummyCategories'
-import { API_BASE_URL } from '../../config/api'
+import { api, fetchAllBooks, fetchCategories } from '../../config/api'
+
+const emptyForm = {
+  title: '',
+  author: '',
+  publisher: '',
+  year: new Date().getFullYear(),
+  isbn: '',
+  categoryId: '',
+  stock: 1,
+  description: '',
+  sourceUrl: '',
+}
 
 const KelolaBuku = () => {
   const [books, setBooks] = useState([])
+  const [categories, setCategories] = useState([])
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
 
   const [editingId, setEditingId] = useState(null)
-  const [form, setForm] = useState({
-    title: '',
-    author: '',
-    categoryId: 1,
-    status: 'Tersedia',
-    sumber_url: '',
-  })
+  const [form, setForm] = useState(emptyForm)
 
   const fetchBooks = useCallback(() => {
     setLoading(true)
-    fetch(`${API_BASE_URL}/api_buku.php`)
-      .then((res) => res.json())
-      .then((data) => {
-        setBooks(Array.isArray(data) ? data : [])
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
+    fetchAllBooks()
+      .then(setBooks)
+      .catch((err) => toast.error(err.message))
+      .finally(() => setLoading(false))
   }, [])
 
   useEffect(() => {
     fetchBooks()
+    fetchCategories()
+      .then((cats) => {
+        setCategories(cats)
+        setForm((f) => (f.categoryId ? f : { ...f, categoryId: cats[0]?.id ?? '' }))
+      })
+      .catch((err) => toast.error(err.message))
   }, [fetchBooks])
 
   const resetForm = () => {
     setEditingId(null)
-    setForm({ title: '', author: '', categoryId: 1, status: 'Tersedia', sumber_url: '' })
+    setForm({ ...emptyForm, categoryId: categories[0]?.id ?? '' })
   }
 
   const handleEditClick = (book) => {
-    setEditingId(Number(book.id))
+    setEditingId(book.id)
     setForm({
-      title: book.judul,
-      author: book.penulis,
-      categoryId: Number(book.id_kategori),
-      status: book.status,
-      sumber_url: book.sumber_url,
+      title: book.title,
+      author: book.author,
+      publisher: book.publisher,
+      year: book.year,
+      isbn: book.isbn,
+      categoryId: book.categoryId,
+      stock: book.stock,
+      description: book.description || '',
+      sourceUrl: book.sourceUrl || '',
     })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -55,54 +68,43 @@ const KelolaBuku = () => {
       return toast.error('Judul dan penulis wajib diisi.')
     }
 
-    const payload = editingId
-      ? { action: 'edit', id: editingId, ...form }
-      : { action: 'tambah', ...form }
+    const payload = {
+      ...form,
+      year: Number(form.year),
+      stock: Number(form.stock),
+      categoryId: Number(form.categoryId),
+    }
 
     try {
-      const res = await fetch(`${API_BASE_URL}/backend/api_kelola_buku.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      const data = await res.json()
-      if (res.ok && data.success) {
-        toast.success(editingId ? 'Buku berhasil diperbarui!' : 'Buku baru berhasil ditambahkan!')
-        resetForm()
-        fetchBooks()
-      } else {
-        toast.error(data.message || 'Gagal menyimpan buku.')
-      }
-    } catch {
-      toast.error('Koneksi ke server gagal.')
+      if (editingId) await api.put(`/books/${editingId}`, payload)
+      else await api.post('/books', payload)
+      toast.success(editingId ? 'Buku berhasil diperbarui!' : 'Buku baru berhasil ditambahkan!')
+      resetForm()
+      fetchBooks()
+    } catch (err) {
+      toast.error(err.message)
     }
   }
 
-  const handleDelete = async (id, judul) => {
-    if (!window.confirm(`Hapus buku "${judul}" dari database?`)) return
+  const handleDelete = async (id, title) => {
+    if (!window.confirm(`Hapus buku "${title}" dari database?`)) return
 
     try {
-      const res = await fetch(`${API_BASE_URL}/backend/api_kelola_buku.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'hapus', id: Number(id) }),
-      })
-      const data = await res.json()
-      if (res.ok && data.success) {
-        toast.success('Buku berhasil dihapus.')
-        fetchBooks()
-      } else {
-        toast.error('Gagal menghapus buku.')
-      }
-    } catch {
-      toast.error('Koneksi ke server gagal.')
+      await api.delete(`/books/${id}`)
+      toast.success('Buku berhasil dihapus.')
+      fetchBooks()
+    } catch (err) {
+      toast.error(err.message)
     }
   }
+
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+  const inputCls = 'border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm'
 
   const filtered = books.filter(
     (b) =>
-      b.judul.toLowerCase().includes(search.toLowerCase()) ||
-      b.penulis.toLowerCase().includes(search.toLowerCase())
+      b.title.toLowerCase().includes(search.toLowerCase()) ||
+      b.author.toLowerCase().includes(search.toLowerCase())
   )
 
   return (
@@ -114,48 +116,20 @@ const KelolaBuku = () => {
           <h2 className="font-semibold text-gray-900 mb-4">
             {editingId ? `Edit Buku #${editingId}` : 'Tambah Buku Baru'}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input
-              type="text"
-              placeholder="Judul Buku"
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm"
-              required
-            />
-            <input
-              type="text"
-              placeholder="Nama Penulis"
-              value={form.author}
-              onChange={(e) => setForm({ ...form, author: e.target.value })}
-              className="border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm"
-              required
-            />
-            <select
-              value={form.categoryId}
-              onChange={(e) => setForm({ ...form, categoryId: Number(e.target.value) })}
-              className="border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm bg-white"
-            >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input type="text" placeholder="Judul Buku" value={form.title} onChange={set('title')} className={inputCls} required />
+            <input type="text" placeholder="Nama Penulis" value={form.author} onChange={set('author')} className={inputCls} required />
+            <input type="text" placeholder="Penerbit" value={form.publisher} onChange={set('publisher')} className={inputCls} required />
+            <input type="text" placeholder="ISBN (mis. 978-979-3062-79-2)" value={form.isbn} onChange={set('isbn')} className={inputCls} required />
+            <input type="number" placeholder="Tahun Terbit" value={form.year} onChange={set('year')} className={inputCls} min="1000" required />
+            <input type="number" placeholder="Stok" value={form.stock} onChange={set('stock')} className={inputCls} min="0" required />
+            <select value={form.categoryId} onChange={set('categoryId')} className={`${inputCls} bg-white`} required>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
-            <select
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm bg-white"
-            >
-              <option value="Tersedia">Tersedia</option>
-              <option value="Dipinjam">Dipinjam</option>
-            </select>
-            <input
-              type="url"
-              placeholder="Link Sumber URL (https://...)"
-              value={form.sumber_url}
-              onChange={(e) => setForm({ ...form, sumber_url: e.target.value })}
-              className="border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm"
-              required
-            />
+            <input type="url" placeholder="Link Sumber (https://...) - opsional" value={form.sourceUrl} onChange={set('sourceUrl')} className={inputCls} />
+            <textarea placeholder="Deskripsi (opsional)" value={form.description} onChange={set('description')} className={`${inputCls} sm:col-span-2 lg:col-span-4`} rows={2} />
           </div>
           <div className="mt-4 flex gap-2">
             <button type="submit" className="bg-primary hover:bg-primary-dark text-white px-5 py-2 rounded-xl text-sm font-semibold cursor-pointer">
@@ -188,7 +162,7 @@ const KelolaBuku = () => {
                   <th className="py-3 px-4">Judul</th>
                   <th className="py-3 px-4">Penulis</th>
                   <th className="py-3 px-4">Kategori</th>
-                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Stok</th>
                   <th className="py-3 px-4 text-right">Aksi</th>
                 </tr>
               </thead>
@@ -199,14 +173,14 @@ const KelolaBuku = () => {
                   filtered.map((book) => (
                     <tr key={book.id} className="hover:bg-gray-50">
                       <td className="py-3 px-4 text-gray-500">{book.id}</td>
-                      <td className="py-3 px-4 font-medium text-gray-900">{book.judul}</td>
-                      <td className="py-3 px-4 text-gray-600">{book.penulis}</td>
-                      <td className="py-3 px-4 text-gray-600">{book.kategori}</td>
+                      <td className="py-3 px-4 font-medium text-gray-900">{book.title}</td>
+                      <td className="py-3 px-4 text-gray-600">{book.author}</td>
+                      <td className="py-3 px-4 text-gray-600">{book.categoryName}</td>
                       <td className="py-3 px-4">
                         <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                          book.status === 'Tersedia' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                          book.stock > 0 ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
                         }`}>
-                          {book.status}
+                          {book.stock}
                         </span>
                       </td>
                       <td className="py-3 px-4 text-right space-x-2">
@@ -217,7 +191,7 @@ const KelolaBuku = () => {
                           Edit
                         </button>
                         <button
-                          onClick={() => handleDelete(book.id, book.judul)}
+                          onClick={() => handleDelete(book.id, book.title)}
                           className="text-xs font-semibold text-red-600 hover:underline cursor-pointer"
                         >
                           Hapus

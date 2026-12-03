@@ -1,32 +1,24 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { categories } from '../data/dummyCategories'
-import { API_BASE_URL } from '../config/api'
+import { api, fetchCategories } from '../config/api'
 import BookCard from '../components/BookCard'
 import Reveal from '../components/Reveal'
 
 const Beranda = () => {
   const [books, setBooks] = useState([])
+  const [totalBooks, setTotalBooks] = useState(0)
+  const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api_buku.php`)
-      .then((res) => res.json())
-      .then((data) => {
-        const mapped = data.map((item) => ({
-          id: Number(item.id),
-          title: item.judul,
-          author: item.penulis,
-          categoryId: Number(item.id_kategori),
-          categoryName: item.kategori,
-          stock: item.status === 'Tersedia' ? 5 : 0,
-          status: item.status,
-          sumber_url: item.sumber_url,
-        }))
-        setBooks(mapped)
-        setLoading(false)
+    Promise.all([api.get('/books', { limit: 10 }), fetchCategories()])
+      .then(([booksRes, cats]) => {
+        setBooks(booksRes.data)
+        setTotalBooks(booksRes.meta.total)
+        setCategories(cats)
       })
-      .catch(() => setLoading(false))
+      .catch(() => {})
+      .finally(() => setLoading(false))
   }, [])
 
   return (
@@ -61,7 +53,7 @@ const Beranda = () => {
               </div>
               <div className="mt-10 flex items-center gap-8 pt-6 border-t border-white/10">
                 <div>
-                  <p className="text-2xl font-bold text-white">{books.length || 70}</p>
+                  <p className="text-2xl font-bold text-white">{totalBooks}</p>
                   <p className="text-xs text-slate-400">Koleksi Buku</p>
                 </div>
                 <div>
@@ -110,16 +102,9 @@ const Beranda = () => {
           <p className="text-sm text-gray-500">Memuat koleksi buku...</p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            {books.slice(0, 10).map((book, i) => (
+            {books.map((book, i) => (
               <Reveal key={book.id} delay={i * 40}>
-                <a
-                  href={book.sumber_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
-                >
-                  <BookCard book={book} />
-                </a>
+                <BookCard book={book} />
               </Reveal>
             ))}
           </div>

@@ -1,99 +1,56 @@
 import { createContext, useContext, useState, useEffect } from 'react'
-import { API_BASE_URL } from '../config/api'
+import { api, clearSession, getSavedUser, getToken, saveSession } from '../config/api'
 
 const AuthContext = createContext(null)
-const API_AUTH_URL = `${API_BASE_URL}/backend/api_auth.php`
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null)
+  const [user, setUser] = useState(() => (getToken() ? getSavedUser() : null))
 
+  // Validasi token ke server saat aplikasi dibuka; keluar otomatis bila token tidak berlaku.
   useEffect(() => {
-    const savedUser = localStorage.getItem('user')
-    if (savedUser) {
-      try {
-        setUser(JSON.parse(savedUser))
-      } catch (err) {
-        console.error('Failed to parse saved user:', err)
-        localStorage.removeItem('user')
-      }
-    }
+    if (!getToken()) return
+    api
+      .get('/auth/me')
+      .then((res) => {
+        setUser(res.data)
+        localStorage.setItem('user', JSON.stringify(res.data))
+      })
+      .catch(() => {})
   }, [])
 
-  const login = async (email, password) => {
+  useEffect(() => {
+    const onExpired = () => setUser(null)
+    window.addEventListener('auth:expired', onExpired)
+    return () => window.removeEventListener('auth:expired', onExpired)
+  }, [])
+
+  const authenticate = async (path, payload) => {
     try {
-      const response = await fetch(API_AUTH_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'login',
-          email: email.trim(),
-          password,
-        }),
-      })
-
-      const data = await response.json()
-
-      if (response.ok && data.success) {
-        setUser(data.user)
-        localStorage.setItem('user', JSON.stringify(data.user))
-        return true
-      }
-
-      return false
+      const res = await api.post(path, payload)
+      saveSession(res.data.token, res.data.user)
+      setUser(res.data.user)
+      return { ok: true }
     } catch (err) {
-      console.error('Login error:', err)
-      return false
+      return { ok: false, message: err.message }
     }
   }
 
-  const register = async (name, email, password) => {
-    try {
-      const response = await fetch(API_AUTH_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'register',
-          name: name.trim(),
-          email: email.trim(),
-          password,
-        }),
-      })
+  const login = (email, password) => authenticate('/auth/login', { email: email.trim(), password })
 
-      const data = await response.json()
-
-      if (response.ok && data.success) {
-        setUser(data.user)
-        localStorage.setItem('user', JSON.stringify(data.user))
-        return true
-      }
-
-      return false
-    } catch (err) {
-      console.error('Register error:', err)
-      return false
-    }
-  }
+  const register = (name, email, password) =>
+    authenticate('/auth/register', { name: name.trim(), email: email.trim(), password })
 
   const logout = () => {
+    clearSession()
     setUser(null)
-    localStorage.removeItem('user')
   }
 
-  const value = {
-    user,
-    isAuthenticated: !!user,
-    login,
-    register,
-    logout,
-  }
-
+  const value = { user, isAuthenticated: !!user, login, register, logout }
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 
 export const useAuth = () => {
   const context = useContext(AuthContext)
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider')
   return context
 }

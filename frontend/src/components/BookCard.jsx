@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import { categories } from '../data/dummyCategories'
 
 const coverColors = [
   'bg-violet-900',
@@ -13,8 +12,7 @@ const coverColors = [
 ]
 
 const BookCard = ({ book }) => {
-  const category = categories.find((c) => c.id === book.categoryId)
-  const categoryName = category ? category.name : 'Umum'
+  const categoryName = book.categoryName || 'Umum'
   const colorClass = coverColors[(book.id - 1) % coverColors.length] || coverColors[0]
 
   return (

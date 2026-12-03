@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { API_BASE_URL } from '../config/api'
+import { api } from '../config/api'
 
 const Profil = () => {
   const { user, logout } = useAuth()
@@ -10,14 +10,11 @@ const Profil = () => {
 
   useEffect(() => {
     if (!user?.id) return
-    fetch(`${API_BASE_URL}/backend/api_peminjaman.php?userId=${user.id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data)) {
-          const aktif = data.filter((d) => d.status !== 'dikembalikan').length
-          const selesai = data.filter((d) => d.status === 'dikembalikan').length
-          setStats({ total: data.length, aktif, selesai })
-        }
+    api
+      .get('/borrowings/me', { limit: 1 })
+      .then((res) => {
+        const sum = res.meta.summary
+        setStats({ total: sum.total, aktif: sum.dipinjam + sum.terlambat, selesai: sum.dikembalikan })
       })
       .catch(() => {})
   }, [user?.id])

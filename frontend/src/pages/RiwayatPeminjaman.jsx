@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAuth } from '../context/AuthContext'
-import { API_BASE_URL } from '../config/api'
+import { api } from '../config/api'
 
 const RiwayatPeminjaman = () => {
   const { user } = useAuth()
@@ -12,13 +12,11 @@ const RiwayatPeminjaman = () => {
   const fetchHistory = useCallback(() => {
     if (!user?.id) return
     setLoading(true)
-    fetch(`${API_BASE_URL}/backend/api_peminjaman.php?userId=${user.id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setBorrowings(Array.isArray(data) ? data : [])
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
+    api
+      .get('/borrowings/me', { limit: 100 })
+      .then((res) => setBorrowings(res.data))
+      .catch((err) => toast.error(err.message))
+      .finally(() => setLoading(false))
   }, [user?.id])
 
   useEffect(() => {
@@ -27,24 +25,11 @@ const RiwayatPeminjaman = () => {
 
   const handleKembalikan = async (item) => {
     try {
-      const res = await fetch(`${API_BASE_URL}/backend/api_peminjaman.php`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'kembalikan',
-          id: item.id,
-          bookId: item.bookId,
-        }),
-      })
-      const data = await res.json()
-      if (res.ok && data.success) {
-        toast.success('Buku berhasil dikembalikan!')
-        fetchHistory()
-      } else {
-        toast.error(data.message || 'Gagal mengembalikan buku.')
-      }
-    } catch {
-      toast.error('Koneksi ke server gagal.')
+      await api.patch(`/borrowings/${item.id}/return`)
+      toast.success('Buku berhasil dikembalikan!')
+      fetchHistory()
+    } catch (err) {
+      toast.error(err.message)
     }
   }
 

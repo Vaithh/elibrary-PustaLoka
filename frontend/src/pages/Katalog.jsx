@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { categories } from '../data/dummyCategories'
-import { API_BASE_URL } from '../config/api'
+import { fetchAllBooks, fetchCategories } from '../config/api'
 import BookCard from '../components/BookCard'
 import Reveal from '../components/Reveal'
 
 const Katalog = () => {
   const [books, setBooks] = useState([])
+  const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -15,30 +15,16 @@ const Katalog = () => {
   const selectedCategory = searchParams.get('category') || ''
 
   useEffect(() => {
-    fetch(`${API_BASE_URL}/api_buku.php`)
-      .then((res) => {
-        if (!res.ok) throw new Error('Gagal mengambil data dari server')
-        return res.json()
-      })
-      .then((data) => {
-        const mappedBooks = data.map((item) => ({
-          id: Number(item.id),
-          title: item.judul,
-          author: item.penulis,
-          categoryId: Number(item.id_kategori),
-          categoryName: item.kategori,
-          stock: item.status === 'Tersedia' ? 5 : 0,
-          status: item.status,
-          sumber_url: item.sumber_url,
-        }))
-        setBooks(mappedBooks)
-        setLoading(false)
+    Promise.all([fetchAllBooks(), fetchCategories()])
+      .then(([allBooks, cats]) => {
+        setBooks(allBooks)
+        setCategories(cats)
       })
       .catch((err) => {
         console.error('Error fetch buku:', err)
-        setError('Gagal memuat data buku. Pastikan server backend aktif.')
-        setLoading(false)
+        setError(err.message || 'Gagal memuat data buku.')
       })
+      .finally(() => setLoading(false))
   }, [])
 
   const handleSearchChange = (e) => {
@@ -68,14 +54,6 @@ const Katalog = () => {
       return matchSearch && matchCategory
     })
   }, [books, searchQuery, selectedCategory])
-
-  const handleOpenBookSource = (e, url) => {
-    if (url) {
-      e.preventDefault()
-      e.stopPropagation()
-      window.open(url, '_blank', 'noopener,noreferrer')
-    }
-  }
 
   return (
     <div className="bg-cream min-h-screen py-8">
@@ -129,13 +107,7 @@ const Katalog = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
             {filteredBooks.map((book, i) => (
               <Reveal key={book.id} delay={Math.min(i * 30, 300)}>
-                <div
-                  onClickCapture={(e) => handleOpenBookSource(e, book.sumber_url)}
-                  className="cursor-pointer"
-                  title={`Buka sumber buku: ${book.title}`}
-                >
-                  <BookCard book={book} />
-                </div>
+                <BookCard book={book} />
               </Reveal>
             ))}
           </div>
