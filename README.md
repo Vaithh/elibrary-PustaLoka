@@ -18,7 +18,7 @@ Sistem informasi perpustakaan digital berbasis web yang dirancang untuk mempermu
 ## Struktur Folder
 
 ```text
-elibrary/
+PustaLoka/
 ├── backend/            # Source code server Express.js & MySQL
 ├── frontend/           # Aplikasi web React + Vite + Tailwind CSS
 │   ├── public/         # Aset statis
@@ -38,8 +38,8 @@ elibrary/
 ### 1. Kloning Repository
 
 ```bash
-git clone https://github.com/example/elibrary.git
-cd elibrary
+git clone https://github.com/example/PustaLoka.git
+cd PustaLoka
 ```
 
 ### 2. Menjalankan Frontend

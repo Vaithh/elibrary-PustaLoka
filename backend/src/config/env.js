@@ -14,7 +14,7 @@ const schema = z.object({
   DB_PORT: z.coerce.number().int().positive().default(3306),
   DB_USER: z.string().default('root'),
   DB_PASSWORD: z.string().default(''),
-  DB_NAME: z.string().default('elibrary'),
+  DB_NAME: z.string().default('PustaLoka'),
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET wajib diisi, minimal 32 karakter'),
   JWT_EXPIRES_IN: z.string().default('1d'),

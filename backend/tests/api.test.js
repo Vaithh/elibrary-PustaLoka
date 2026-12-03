@@ -1,6 +1,6 @@
 // Tes integrasi: berjalan terhadap database sungguhan.
 // PERINGATAN: tes ini menulis data. Jalankan pada database khusus, mis.:
-//   DB_NAME=elibrary_test npm run db:reset && DB_NAME=elibrary_test npm test
+//   DB_NAME=PustaLoka_test npm run db:reset && DB_NAME=PustaLoka_test npm test
 import './setup.js'; // harus pertama: mengatur NODE_ENV sebelum app dimuat
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -51,12 +51,12 @@ test('health & 404', async () => {
 });
 
 test('auth: login, salah sandi, validasi, duplikat', async () => {
-  const ok = await api('POST', '/auth/login', { body: { email: 'ADMIN@elibrary.com', password: 'admin123' } });
+  const ok = await api('POST', '/auth/login', { body: { email: 'ADMIN@PustaLoka.com', password: 'admin123' } });
   assert.equal(ok.status, 200);
   assert.equal(ok.json.data.user.role, 'admin');
   assert.equal(ok.json.data.user.password_hash, undefined);
 
-  assert.equal((await api('POST', '/auth/login', { body: { email: 'admin@elibrary.com', password: 'salah' } })).status, 401);
+  assert.equal((await api('POST', '/auth/login', { body: { email: 'admin@PustaLoka.com', password: 'salah' } })).status, 401);
   assert.equal((await api('POST', '/auth/login', { body: { email: 'nobody@x.com', password: 'salah' } })).status, 401);
 
   const bad = await api('POST', '/auth/register', { body: { name: 'A', email: 'bukan-email', password: '123' } });
@@ -108,7 +108,7 @@ test('katalog: filter, cari, wildcard, paginasi, detail', async () => {
 });
 
 test('CRUD buku: otorisasi, validasi, duplikat ISBN', async () => {
-  const admin = await login('admin@elibrary.com', 'admin123');
+  const admin = await login('admin@PustaLoka.com', 'admin123');
   const member = (await newMember('crud')).token;
   const payload = bookPayload();
 
@@ -135,7 +135,7 @@ test('CRUD buku: otorisasi, validasi, duplikat ISBN', async () => {
 });
 
 test('peminjaman: pinjam, stok berkurang, duplikat, kembalikan, otorisasi', async () => {
-  const admin = await login('admin@elibrary.com', 'admin123');
+  const admin = await login('admin@PustaLoka.com', 'admin123');
   const a = await newMember('loanA');
   const b = await newMember('loanB');
   const book = (await api('POST', '/books', { token: admin, body: bookPayload({ stock: 2 }) })).json.data;
@@ -192,7 +192,7 @@ test('riwayat anggota: hanya miliknya, filter status, ringkasan', async () => {
 });
 
 test('batas pinjaman aktif', async () => {
-  const admin = await login('admin@elibrary.com', 'admin123');
+  const admin = await login('admin@PustaLoka.com', 'admin123');
   const m = await newMember('limit');
   const ids = [];
   for (let i = 0; i < 4; i++) ids.push((await api('POST', '/books', { token: admin, body: bookPayload({ stock: 5 }) })).json.data.id);
@@ -203,7 +203,7 @@ test('batas pinjaman aktif', async () => {
 });
 
 test('konkurensi: stok 1, 6 anggota serentak -> tepat 1 berhasil', async () => {
-  const admin = await login('admin@elibrary.com', 'admin123');
+  const admin = await login('admin@PustaLoka.com', 'admin123');
   const book = (await api('POST', '/books', { token: admin, body: bookPayload({ stock: 1 }) })).json.data;
   const members = await Promise.all([1, 2, 3, 4, 5, 6].map((i) => newMember(`race${i}`)));
 
@@ -216,7 +216,7 @@ test('konkurensi: stok 1, 6 anggota serentak -> tepat 1 berhasil', async () => {
 });
 
 test('konkurensi: satu anggota, permintaan ganda untuk buku sama -> 1 berhasil', async () => {
-  const admin = await login('admin@elibrary.com', 'admin123');
+  const admin = await login('admin@PustaLoka.com', 'admin123');
   const book = (await api('POST', '/books', { token: admin, body: bookPayload({ stock: 5 }) })).json.data;
   const m = await newMember('dbl');
   const rs = await Promise.all([1, 2, 3, 4].map(() => api('POST', '/borrowings', { token: m.token, body: { bookId: book.id } })));
@@ -225,7 +225,7 @@ test('konkurensi: satu anggota, permintaan ganda untuk buku sama -> 1 berhasil',
 });
 
 test('admin: daftar peminjaman, statistik, kategori CRUD', async () => {
-  const admin = await login('admin@elibrary.com', 'admin123');
+  const admin = await login('admin@PustaLoka.com', 'admin123');
   const member = (await newMember('adm')).token;
 
   assert.equal((await api('GET', '/borrowings', { token: member })).status, 403);
