@@ -7,25 +7,44 @@ REST API untuk PustaLoka. **Express 5 · MySQL (mysql2) · JWT · bcrypt · Zod*
 ```bash
 cd backend
 npm install
-cp .env.example .env          # lalu isi DB_* dan JWT_SECRET (min. 32 karakter)
-npm run db:reset              # buat database + skema + data contoh (HANYA development)
-npm run dev                   # http://localhost:5000
+npm run env:init          # buat .env dari .env.example + JWT_SECRET & password DB acak
+npm run db:setup-users    # buat database + user MySQL berhak minimal (pakai root sekali saja)
+npm run db:reset          # skema + data contoh (HANYA development)
+npm run dev               # http://localhost:5000
 ```
 
-Perintah lain: `npm run db:migrate` (buat skema, aman diulang) · `npm run db:seed` · `npm start` (production).
+`db:setup-users` memakai akun admin MySQL hanya untuk membuat user; kredensial admin tidak disimpan di `.env`.
+Bawaannya `root` tanpa password (XAMPP). Bila root punya password:
+`npm run db:setup-users -- --admin-user=root --admin-password=RAHASIA`.
+
+Perintah lain: `npm run db:migrate` (buat skema, aman diulang) · `npm run db:seed` · `npm start` (production) ·
+`npm run env:init -- --rotate` (ganti `JWT_SECRET`; semua sesi login lama tidak berlaku).
 
 Akun contoh setelah seed: `admin@elibrary.com / admin123`, `budi@mail.com / budi123`, `siti@mail.com / siti123`, `ahmad@mail.com / ahmad123`.
 Seed dan `--fresh` otomatis menolak berjalan jika `NODE_ENV=production`.
 
+### Dua user database
+
+| Variabel | Hak akses | Dipakai oleh |
+|---|---|---|
+| `DB_USER` / `DB_PASSWORD` | `SELECT, INSERT, UPDATE, DELETE` pada database aplikasi | server (`npm run dev` / `npm start`) dan tes |
+| `DB_MIGRATE_USER` / `DB_MIGRATE_PASSWORD` | `ALL PRIVILEGES` hanya pada database aplikasi | `db:migrate`, `db:seed`, `db:reset` |
+
+Server menolak start di `NODE_ENV=production` bila `DB_USER=root`, dan memberi peringatan di development.
+Bila `.env` lama Anda masih memakai `root`: hapus `.env` lalu jalankan `npm run env:init` dan `npm run db:setup-users`.
+
 ### Tes
 
-Tes menulis data ke database, jadi pakai database terpisah:
+Tes menulis data, jadi pakai database terpisah:
 
 ```bash
+npm run db:setup-users -- --db=elibrary --db=elibrary_test   # beri akses ke database tes
 DB_NAME=elibrary_test npm run db:reset
 DB_NAME=elibrary_test npm test
 ```
 (Windows PowerShell: `$env:DB_NAME="elibrary_test"; npm run db:reset; npm test`.) Reset ulang sebelum mengulang tes.
+
+> Jangan pernah meng-commit atau mengirim `.env` (arsip zip, chat, dsb.). Jika terlanjur terkirim, jalankan `npm run env:init -- --rotate`.
 
 ## Format respons
 
@@ -65,7 +84,7 @@ Bentuk objek sama dengan data dummy frontend: buku `{id,title,author,publisher,y
 
 ## Keamanan
 
-bcrypt (`BCRYPT_ROUNDS`), JWT HS256 dengan algoritma dikunci, role dibaca ulang dari DB di setiap request, query terparameter (tanpa string concat), wildcard `LIKE` di-escape, Helmet, CORS whitelist (`CORS_ORIGIN`), rate limit (login/daftar: 20 per 15 menit per IP), batas body 100 KB, respons login seragam + waktu konstan untuk email tak dikenal, detail galat internal tidak bocor di production. Di belakang reverse proxy (Nginx dsb.) set `TRUST_PROXY=1`.
+bcrypt (`BCRYPT_ROUNDS`), user DB berhak minimal (app tidak bisa DDL/DROP), JWT HS256 dengan algoritma dikunci, role dibaca ulang dari DB di setiap request, query terparameter (tanpa string concat), wildcard `LIKE` di-escape, Helmet, CORS whitelist (`CORS_ORIGIN`), rate limit (login/daftar: 20 per 15 menit per IP), batas body 100 KB, respons login seragam + waktu konstan untuk email tak dikenal, detail galat internal tidak bocor di production. Di belakang reverse proxy (Nginx dsb.) set `TRUST_PROXY=1`.
 
 ## Struktur
 
@@ -78,6 +97,6 @@ src/
   services/     borrowing.service.js (logika transaksi peminjaman)
   routes/       definisi route
 sql/schema.sql  skema
-scripts/        migrate.js, seed.js
+scripts/        migrate.js, seed.js, init-env.js, setup-db-users.js, use-migrator.js
 tests/          tes integrasi (node:test)
 ```
