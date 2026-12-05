@@ -38,6 +38,11 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+if (parsed.data.NODE_ENV === 'production' && parsed.data.DB_USER.toLowerCase() === 'root') {
+  console.error('DB_USER tidak boleh root pada production. Buat user berhak minimal: npm run db:setup-users');
+  process.exit(1);
+}
+
 export const env = {
   ...parsed.data,
   isProd: parsed.data.NODE_ENV === 'production',
