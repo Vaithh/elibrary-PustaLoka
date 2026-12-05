@@ -1,3 +1,4 @@
+import './use-migrator.js'; // hak DDL: pakai DB_MIGRATE_USER bila diisi
 import { readFile } from 'node:fs/promises';
 import mysql from 'mysql2/promise';
 import { env } from '../src/config/env.js';
