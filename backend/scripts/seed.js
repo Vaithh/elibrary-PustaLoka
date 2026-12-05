@@ -1,3 +1,4 @@
+import './use-migrator.js'; // TRUNCATE butuh hak DROP: pakai DB_MIGRATE_USER bila diisi
 import bcrypt from 'bcryptjs';
 import { pool, withTransaction } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
