@@ -6,6 +6,11 @@ const bool = z
   .default('true')
   .transform((v) => v === 'true');
 
+const boolFalse = z
+  .enum(['true', 'false'])
+  .default('false')
+  .transform((v) => v === 'true');
+
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
@@ -15,6 +20,8 @@ const schema = z.object({
   DB_USER: z.string().default('root'),
   DB_PASSWORD: z.string().default(''),
   DB_NAME: z.string().default('elibrary'),
+  DB_SSL: boolFalse,
+  DB_SSL_CA: z.string().optional(),
 
   JWT_SECRET: z.string().min(32, 'JWT_SECRET wajib diisi, minimal 32 karakter'),
   JWT_EXPIRES_IN: z.string().default('1d'),
@@ -46,5 +53,7 @@ if (parsed.data.NODE_ENV === 'production' && parsed.data.DB_USER.toLowerCase() =
 export const env = {
   ...parsed.data,
   isProd: parsed.data.NODE_ENV === 'production',
-  corsOrigins: parsed.data.CORS_ORIGIN.split(',').map((s) => s.trim()).filter(Boolean),
+  corsOrigins: parsed.data.CORS_ORIGIN.split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean),
 };

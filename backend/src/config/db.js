@@ -1,6 +1,15 @@
 import mysql from 'mysql2/promise';
 import { env } from './env.js';
 
+const sslCa = env.DB_SSL_CA?.trim();
+const sslConfig = env.DB_SSL
+  ? {
+      rejectUnauthorized: true,
+      minVersion: 'TLSv1.2',
+      ...(sslCa ? { ca: sslCa.replace(/\\n/g, '\n') } : {}),
+    }
+  : undefined;
+
 export const pool = mysql.createPool({
   host: env.DB_HOST,
   port: env.DB_PORT,
@@ -13,6 +22,7 @@ export const pool = mysql.createPool({
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
+  ...(sslConfig ? { ssl: sslConfig } : {}),
 });
 
 // Pastikan CURRENT_TIMESTAMP / NOW() di sesi juga UTC.
