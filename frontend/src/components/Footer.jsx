@@ -1,13 +1,21 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import ParticleNetwork from './ParticleNetwork'
 
 const Footer = () => {
   const { user, isAuthenticated } = useAuth()
 
   return (
     <footer className="bg-navy text-gray-400 relative overflow-hidden">
+      <ParticleNetwork
+        particleCount={24}
+        color="250, 204, 21"
+        connectionDist={140}
+        mouseRadius={130}
+        maxPush={42}
+      />
       <div className="hero-dots absolute inset-0 pointer-events-none" />
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2.5 mb-4">

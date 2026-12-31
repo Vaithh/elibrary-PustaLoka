@@ -153,3 +153,8 @@ body {
 /* ═══ Line clamp ═══ */
 .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Agar latar animasi pastel global di Layout terlihat di seluruh halaman */
+.page-transparent-bg > .bg-cream {
+  background-color: transparent;
+}

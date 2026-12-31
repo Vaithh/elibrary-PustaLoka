@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAuth } from '../context/AuthContext'
+import ParticleNetwork from '../components/ParticleNetwork'
+import PastelFloatingShapes from '../components/PastelFloatingShapes'
 
 const Daftar = () => {
   const [name, setName] = useState('')
@@ -43,41 +45,56 @@ const Daftar = () => {
   }
 
   const inputClass =
-    'w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all'
+    'w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-500 transition-all'
 
   return (
     <div className="min-h-screen bg-cream flex">
-      <div className="hidden lg:flex lg:w-[45%] bg-navy relative overflow-hidden items-center justify-center p-12">
-        <div className="hero-dots absolute inset-0 pointer-events-none" />
-        <div className="absolute bottom-[-80px] left-[-60px] w-[300px] h-[300px] rounded-full bg-violet-500/[0.06] pointer-events-none animate-float" />
-        <div className="relative max-w-md">
+      {/* Panel Kiri: Foto Perpustakaan Transparan + Golden Particle Network */}
+      <div className="hidden lg:flex lg:w-[45%] bg-gradient-to-br from-[#140a24] via-[#221042] to-[#170c2b] relative overflow-hidden items-center justify-center p-12">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-25 mix-blend-luminosity pointer-events-none"
+          style={{ backgroundImage: "url('/hero-library.jpg')" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#140a24]/75 via-[#221042]/65 to-[#170c2b]/90 pointer-events-none" />
+        <ParticleNetwork
+          particleCount={35}
+          color="250, 204, 21"
+          connectionDist={145}
+          mouseRadius={140}
+          maxPush={48}
+        />
+
+        <div className="relative z-10 max-w-md">
           <div className="flex items-center gap-2.5 mb-10">
             <span className="bg-violet-600 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg">📚</span>
             <span className="text-white font-display font-bold text-2xl">PustaLoka</span>
           </div>
           <h2 className="font-display text-3xl sm:text-4xl font-bold text-white leading-snug">
-            Bergabung dengan<br />komunitas <em className="text-violet-300 not-italic">pembaca.</em>
+            Bergabung dengan<br />komunitas <em className="text-amber-300 not-italic">pembaca.</em>
           </h2>
-          <p className="text-slate-400 mt-4 text-sm leading-relaxed">
+          <p className="text-slate-300/90 mt-4 text-sm leading-relaxed">
             Buat akun untuk mulai meminjam buku dari koleksi perpustakaan digital kami. Gratis dan mudah.
           </p>
           <div className="mt-12 space-y-3">
             {['✓ Akses katalog lengkap', '✓ Pinjam buku kapan saja', '✓ Pantau riwayat peminjaman'].map((item) => (
-              <p key={item} className="text-sm text-slate-400">{item}</p>
+              <p key={item} className="text-sm text-slate-300/90">{item}</p>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
-        <div className="w-full max-w-sm">
-          <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
+      {/* Panel Kanan: Pastel Floating Shapes + Kartu Form Daftar */}
+      <div className="flex-1 relative overflow-hidden flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-12">
+        <PastelFloatingShapes shapeCount={10} repelRadius={150} maxPush={60} showBottomBars />
+
+        <div className="relative z-10 w-full max-w-sm bg-white/85 backdrop-blur-sm border border-gray-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
+          <div className="lg:hidden flex items-center gap-2 mb-6 justify-center">
             <span className="bg-violet-600 text-white w-8 h-8 rounded-lg flex items-center justify-center text-sm">📚</span>
             <span className="text-gray-900 font-display font-bold text-lg">PustaLoka</span>
           </div>
           <h1 className="font-display text-2xl font-bold text-gray-900">Daftar Akun Baru</h1>
           <p className="text-sm text-gray-500 mt-1.5">Buat akun untuk mulai meminjam buku</p>
-          <form onSubmit={handleSubmit} className="mt-8 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">Nama Lengkap</label>
               <input
