@@ -2,6 +2,13 @@ import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../config/api'
 
+const statusBadge = {
+  dipinjam: { label: 'Dipinjam', cls: 'bg-amber-100 text-amber-700' },
+  menunggu_konfirmasi: { label: 'Menunggu ACC', cls: 'bg-violet-100 text-violet-700' },
+  terlambat: { label: 'Terlambat', cls: 'bg-red-100 text-red-700' },
+  dikembalikan: { label: 'Dikembalikan', cls: 'bg-green-100 text-green-700' },
+}
+
 const Dasbor = () => {
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -35,7 +42,7 @@ const Dasbor = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
           <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
             <p className="text-xs font-medium text-gray-500">Total Buku</p>
             <p className="text-2xl font-bold text-gray-900 mt-1">{val(stats?.totalBooks)}</p>
@@ -48,6 +55,13 @@ const Dasbor = () => {
             <p className="text-xs font-medium text-gray-500">Sedang Dipinjam</p>
             <p className="text-2xl font-bold text-amber-600 mt-1">{val(stats?.activeBorrowings)}</p>
           </div>
+          <Link
+            to="/admin/peminjaman"
+            className="bg-white border border-violet-200 hover:border-primary rounded-xl p-5 shadow-sm transition-colors block"
+          >
+            <p className="text-xs font-medium text-violet-600">Menunggu ACC</p>
+            <p className="text-2xl font-bold text-violet-700 mt-1">{val(stats?.pendingReturns)}</p>
+          </Link>
           <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
             <p className="text-xs font-medium text-gray-500">Terlambat</p>
             <p className="text-2xl font-bold text-red-600 mt-1">{val(stats?.lateBorrowings)}</p>
@@ -66,19 +80,20 @@ const Dasbor = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {recent.map((item) => (
-                  <tr key={item.id}>
-                    <td className="py-3 px-3 font-medium text-gray-800">{item.userName}</td>
-                    <td className="py-3 px-3 text-gray-600">{item.bookTitle}</td>
-                    <td className="py-3 px-3">
-                      <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                        item.status === 'dikembalikan' ? 'bg-green-100 text-green-700' : item.status === 'terlambat' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'
-                      }`}>
-                        {item.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
+                {recent.map((item) => {
+                  const badge = statusBadge[item.status] || statusBadge.dipinjam
+                  return (
+                    <tr key={item.id}>
+                      <td className="py-3 px-3 font-medium text-gray-800">{item.userName}</td>
+                      <td className="py-3 px-3 text-gray-600">{item.bookTitle}</td>
+                      <td className="py-3 px-3">
+                        <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${badge.cls}`}>
+                          {badge.label}
+                        </span>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>

@@ -44,21 +44,22 @@ CREATE TABLE IF NOT EXISTS books (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Status peminjaman TIDAK disimpan, melainkan diturunkan:
---   return_date terisi                 -> dikembalikan
---   return_date NULL & due_date lewat  -> terlambat
---   return_date NULL & belum jatuh tempo -> dipinjam
--- Sehingga status "terlambat" selalu akurat tanpa cron job.
+--   return_date terisi                               -> dikembalikan
+--   return_date NULL & return_requested_at terisi    -> menunggu_konfirmasi
+--   return_date NULL & due_date lewat                -> terlambat
+--   return_date NULL & belum jatuh tempo             -> dipinjam
 CREATE TABLE IF NOT EXISTS borrowings (
-  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  user_id     INT UNSIGNED NOT NULL,
-  book_id     INT UNSIGNED NOT NULL,
-  borrow_date DATETIME NOT NULL,
-  due_date    DATETIME NOT NULL,
-  return_date DATETIME NULL,
+  id                  INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id             INT UNSIGNED NOT NULL,
+  book_id             INT UNSIGNED NOT NULL,
+  borrow_date         DATETIME NOT NULL,
+  due_date            DATETIME NOT NULL,
+  return_requested_at DATETIME NULL,
+  return_date         DATETIME NULL,
   -- Trik "partial unique index": bernilai 1 hanya saat peminjaman aktif, NULL jika sudah kembali.
-  -- UNIQUE mengizinkan banyak NULL, jadi satu anggota tidak bisa meminjam buku yang sama dua kali sekaligus.
-  is_active   TINYINT GENERATED ALWAYS AS (IF(return_date IS NULL, 1, NULL)) STORED,
-  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  -- Selama status masih menunggu_konfirmasi (return_date NULL), anggota tetap tidak bisa pinjam buku yang sama dua kali.
+  is_active           TINYINT GENERATED ALWAYS AS (IF(return_date IS NULL, 1, NULL)) STORED,
+  created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_borrowings_active (user_id, book_id, is_active),
   KEY idx_borrowings_user (user_id, borrow_date),

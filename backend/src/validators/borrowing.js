@@ -3,7 +3,7 @@ import { pagination } from './common.js';
 
 const status = z.preprocess(
   (v) => (v === '' || v === 'semua' ? undefined : v),
-  z.enum(['dipinjam', 'dikembalikan', 'terlambat']).optional()
+  z.enum(['dipinjam', 'menunggu_konfirmasi', 'dikembalikan', 'terlambat']).optional()
 );
 
 export const listBorrowingsQuery = z.object({ status, ...pagination });

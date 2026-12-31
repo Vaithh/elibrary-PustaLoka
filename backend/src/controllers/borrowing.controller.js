@@ -16,12 +16,21 @@ export const listMine = (req, res) =>
 
 export const listAll = (req, res) => respondList(res, req.valid.query);
 
+export async function requestReturn(req, res) {
+  const data = await svc.requestReturn(req.valid.params.id, req.user.id);
+  res.json({ data });
+}
+
 export async function giveBack(req, res) {
-  const data = await svc.returnBorrowing(req.valid.params.id, req.user);
+  const data = await svc.returnBorrowing(req.valid.params.id);
+  res.json({ data });
+}
+
+export async function rejectReturn(req, res) {
+  const data = await svc.rejectReturn(req.valid.params.id);
   res.json({ data });
 }
 
 export async function stats(_req, res) {
   res.json({ data: await svc.getAdminStats() });
 }
-

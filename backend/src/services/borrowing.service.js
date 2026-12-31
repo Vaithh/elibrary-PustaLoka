@@ -7,19 +7,22 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 // Status diturunkan dari tanggal, bukan disimpan (lihat sql/schema.sql).
 const STATUS_SQL = `CASE
   WHEN br.return_date IS NOT NULL THEN 'dikembalikan'
+  WHEN br.return_requested_at IS NOT NULL THEN 'menunggu_konfirmasi'
   WHEN br.due_date < UTC_TIMESTAMP() THEN 'terlambat'
   ELSE 'dipinjam' END`;
 
 const STATUS_FILTER = {
   dikembalikan: 'br.return_date IS NOT NULL',
-  dipinjam: 'br.return_date IS NULL AND br.due_date >= UTC_TIMESTAMP()',
-  terlambat: 'br.return_date IS NULL AND br.due_date < UTC_TIMESTAMP()',
+  menunggu_konfirmasi: 'br.return_date IS NULL AND br.return_requested_at IS NOT NULL',
+  dipinjam: 'br.return_date IS NULL AND br.return_requested_at IS NULL AND br.due_date >= UTC_TIMESTAMP()',
+  terlambat: 'br.return_date IS NULL AND br.return_requested_at IS NULL AND br.due_date < UTC_TIMESTAMP()',
 };
 
 const SELECT = `
   SELECT br.id, br.user_id AS userId, u.name AS userName,
          br.book_id AS bookId, b.title AS bookTitle,
-         br.borrow_date AS borrowDate, br.due_date AS dueDate, br.return_date AS returnDate,
+         br.borrow_date AS borrowDate, br.due_date AS dueDate,
+         br.return_requested_at AS returnRequestedAt, br.return_date AS returnDate,
          ${STATUS_SQL} AS status
   FROM borrowings br
   JOIN users u ON u.id = br.user_id
@@ -41,14 +44,16 @@ export async function listBorrowings({ userId, status, page, limit }) {
   const [[s]] = await pool.query(
     `SELECT COUNT(*) AS total,
             COALESCE(SUM(br.return_date IS NOT NULL), 0) AS dikembalikan,
-            COALESCE(SUM(br.return_date IS NULL AND br.due_date >= UTC_TIMESTAMP()), 0) AS dipinjam,
-            COALESCE(SUM(br.return_date IS NULL AND br.due_date < UTC_TIMESTAMP()), 0) AS terlambat
+            COALESCE(SUM(br.return_date IS NULL AND br.return_requested_at IS NOT NULL), 0) AS menunggu_konfirmasi,
+            COALESCE(SUM(br.return_date IS NULL AND br.return_requested_at IS NULL AND br.due_date >= UTC_TIMESTAMP()), 0) AS dipinjam,
+            COALESCE(SUM(br.return_date IS NULL AND br.return_requested_at IS NULL AND br.due_date < UTC_TIMESTAMP()), 0) AS terlambat
      FROM borrowings br ${scope}`,
     scopeParams
   );
   const summary = {
     total: Number(s.total),
     dipinjam: Number(s.dipinjam),
+    menunggu_konfirmasi: Number(s.menunggu_konfirmasi),
     terlambat: Number(s.terlambat),
     dikembalikan: Number(s.dikembalikan),
   };
@@ -109,20 +114,56 @@ export async function borrowBook(userId, bookId) {
   return getBorrowingById(newId);
 }
 
-/** Kembalikan buku. Anggota hanya boleh mengembalikan miliknya; admin boleh semuanya. */
-export async function returnBorrowing(id, actor) {
+/** Anggota mengajukan pengembalian buku; stok belum bertambah sebelum di-ACC admin. */
+export async function requestReturn(id, userId) {
   await withTransaction(async (conn) => {
     const [[row]] = await conn.query(
-      'SELECT id, user_id, book_id, return_date FROM borrowings WHERE id = ? FOR UPDATE',
+      'SELECT id, user_id, return_requested_at, return_date FROM borrowings WHERE id = ? FOR UPDATE',
       [id]
     );
     if (!row) throw new AppError(404, 'Data peminjaman tidak ditemukan.');
-    if (actor.role !== 'admin' && row.user_id !== actor.id)
+    if (row.user_id !== userId)
       throw new AppError(403, 'Anda tidak berhak mengubah peminjaman ini.');
+    if (row.return_date) throw new AppError(409, 'Buku ini sudah dikembalikan.');
+    if (row.return_requested_at)
+      throw new AppError(409, 'Pengembalian buku ini sudah diajukan dan sedang menunggu konfirmasi admin.');
+
+    await conn.query('UPDATE borrowings SET return_requested_at = ? WHERE id = ?', [new Date(), id]);
+  });
+
+  return getBorrowingById(id);
+}
+
+/** Admin mengonfirmasi (ACC) pengembalian buku -> return_date diisi dan stok +1. */
+export async function returnBorrowing(id) {
+  await withTransaction(async (conn) => {
+    const [[row]] = await conn.query(
+      'SELECT id, book_id, return_date FROM borrowings WHERE id = ? FOR UPDATE',
+      [id]
+    );
+    if (!row) throw new AppError(404, 'Data peminjaman tidak ditemukan.');
     if (row.return_date) throw new AppError(409, 'Buku ini sudah dikembalikan.');
 
     await conn.query('UPDATE borrowings SET return_date = ? WHERE id = ?', [new Date(), id]);
     await conn.query('UPDATE books SET stock = stock + 1 WHERE id = ?', [row.book_id]);
+  });
+
+  return getBorrowingById(id);
+}
+
+/** Admin menolak pengajuan pengembalian -> status kembali ke dipinjam / terlambat. */
+export async function rejectReturn(id) {
+  await withTransaction(async (conn) => {
+    const [[row]] = await conn.query(
+      'SELECT id, return_requested_at, return_date FROM borrowings WHERE id = ? FOR UPDATE',
+      [id]
+    );
+    if (!row) throw new AppError(404, 'Data peminjaman tidak ditemukan.');
+    if (row.return_date) throw new AppError(409, 'Buku ini sudah dikembalikan.');
+    if (!row.return_requested_at)
+      throw new AppError(409, 'Peminjaman ini tidak sedang menunggu konfirmasi pengembalian.');
+
+    await conn.query('UPDATE borrowings SET return_requested_at = NULL WHERE id = ?', [id]);
   });
 
   return getBorrowingById(id);
@@ -134,8 +175,9 @@ export async function getAdminStats() {
       (SELECT COUNT(*) FROM books) AS totalBooks,
       (SELECT COUNT(*) FROM categories) AS totalCategories,
       (SELECT COUNT(*) FROM users WHERE role = 'member') AS totalMembers,
-      (SELECT COUNT(*) FROM borrowings WHERE return_date IS NULL AND due_date >= UTC_TIMESTAMP()) AS activeBorrowings,
-      (SELECT COUNT(*) FROM borrowings WHERE return_date IS NULL AND due_date < UTC_TIMESTAMP()) AS lateBorrowings`);
+      (SELECT COUNT(*) FROM borrowings WHERE return_date IS NULL AND return_requested_at IS NULL AND due_date >= UTC_TIMESTAMP()) AS activeBorrowings,
+      (SELECT COUNT(*) FROM borrowings WHERE return_date IS NULL AND return_requested_at IS NOT NULL) AS pendingReturns,
+      (SELECT COUNT(*) FROM borrowings WHERE return_date IS NULL AND return_requested_at IS NULL AND due_date < UTC_TIMESTAMP()) AS lateBorrowings`);
   const { rows } = await listBorrowings({ page: 1, limit: 5 });
   return { ...s, recentBorrowings: rows };
 }

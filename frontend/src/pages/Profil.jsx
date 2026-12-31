@@ -8,20 +8,27 @@ const Profil = () => {
   const navigate = useNavigate()
   const [stats, setStats] = useState({ total: 0, aktif: 0, selesai: 0 })
 
+  const isAdmin = user?.role === 'admin'
+
+  // Hanya Anggota yang mengambil statistik peminjaman pribadinya
   useEffect(() => {
-    if (!user?.id) return
+    if (!user?.id || isAdmin) return
     api
       .get('/borrowings/me', { limit: 1 })
       .then((res) => {
         const sum = res.meta.summary
-        setStats({ total: sum.total, aktif: sum.dipinjam + sum.terlambat, selesai: sum.dikembalikan })
+        setStats({
+          total: sum.total,
+          aktif: sum.dipinjam + sum.terlambat + (sum.menunggu_konfirmasi || 0),
+          selesai: sum.dikembalikan,
+        })
       })
       .catch(() => {})
-  }, [user?.id])
+  }, [user?.id, isAdmin])
 
   const handleLogout = () => {
     logout()
-    navigate('/masuk')
+    navigate('/', { replace: true })
   }
 
   return (
@@ -37,7 +44,7 @@ const Profil = () => {
                 <h1 className="font-display text-xl font-bold text-gray-900">{user?.name}</h1>
                 <p className="text-sm text-gray-500">{user?.email}</p>
                 <span className="inline-block mt-1 text-xs font-semibold uppercase bg-violet-50 text-primary px-2.5 py-0.5 rounded-full">
-                  {user?.role}
+                  {isAdmin ? 'Admin' : 'Anggota'}
                 </span>
               </div>
             </div>
@@ -49,29 +56,45 @@ const Profil = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 my-6">
-            <div className="bg-cream rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-              <p className="text-xs text-gray-500 mt-1">Total Pinjaman</p>
+          {!isAdmin && (
+            <div className="grid grid-cols-3 gap-4 my-6">
+              <div className="bg-cream rounded-xl p-4 text-center">
+                <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+                <p className="text-xs text-gray-500 mt-1">Total Pinjaman</p>
+              </div>
+              <div className="bg-cream rounded-xl p-4 text-center">
+                <p className="text-2xl font-bold text-amber-600">{stats.aktif}</p>
+                <p className="text-xs text-gray-500 mt-1">Sedang Dipinjam</p>
+              </div>
+              <div className="bg-cream rounded-xl p-4 text-center">
+                <p className="text-2xl font-bold text-green-600">{stats.selesai}</p>
+                <p className="text-xs text-gray-500 mt-1">Dikembalikan</p>
+              </div>
             </div>
-            <div className="bg-cream rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-amber-600">{stats.aktif}</p>
-              <p className="text-xs text-gray-500 mt-1">Sedang Dipinjam</p>
-            </div>
-            <div className="bg-cream rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-green-600">{stats.selesai}</p>
-              <p className="text-xs text-gray-500 mt-1">Dikembalikan</p>
-            </div>
-          </div>
+          )}
 
-          <div className="flex flex-wrap gap-3">
-            <Link to="/riwayat" className="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
-              Lihat Riwayat Peminjaman
-            </Link>
-            {user?.role === 'admin' && (
-              <Link to="/admin" className="bg-navy text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
-                Buka Dasbor Admin
-              </Link>
+          <div className={`flex flex-wrap gap-3 ${isAdmin ? 'mt-6' : ''}`}>
+            {isAdmin ? (
+              <>
+                <Link to="/admin" className="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
+                  Buka Dasbor Admin
+                </Link>
+                <Link to="/admin/buku" className="bg-white border border-gray-300 hover:border-primary text-gray-700 px-5 py-2.5 rounded-xl text-sm font-semibold">
+                  Kelola Buku
+                </Link>
+                <Link to="/admin/peminjaman" className="bg-white border border-gray-300 hover:border-primary text-gray-700 px-5 py-2.5 rounded-xl text-sm font-semibold">
+                  Kelola Peminjaman
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/riwayat" className="bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
+                  Lihat Riwayat Peminjaman
+                </Link>
+                <Link to="/katalog" className="bg-white border border-gray-300 hover:border-primary text-gray-700 px-5 py-2.5 rounded-xl text-sm font-semibold">
+                  Jelajahi Katalog
+                </Link>
+              </>
             )}
           </div>
         </div>

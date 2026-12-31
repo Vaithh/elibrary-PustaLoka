@@ -6,12 +6,14 @@ import { api } from '../config/api'
 
 const DetailBuku = () => {
   const { id } = useParams()
-  const { isAuthenticated } = useAuth()
+  const { user, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [book, setBook] = useState(null)
   const [loading, setLoading] = useState(true)
   const [borrowing, setBorrowing] = useState(false)
+
+  const isAdmin = user?.role === 'admin'
 
   useEffect(() => {
     setLoading(true)
@@ -28,6 +30,7 @@ const DetailBuku = () => {
       navigate('/masuk')
       return
     }
+    if (isAdmin) return
 
     setBorrowing(true)
     try {
@@ -42,14 +45,20 @@ const DetailBuku = () => {
   }
 
   if (loading) {
-    return <div className="min-h-screen bg-cream flex items-center justify-center text-gray-500">Memuat detail buku...</div>
+    return (
+      <div className="min-h-screen bg-cream flex items-center justify-center text-gray-500">
+        Memuat detail buku...
+      </div>
+    )
   }
 
   if (!book) {
     return (
       <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-6">
         <p className="text-gray-600 mb-4">Buku tidak ditemukan.</p>
-        <Link to="/katalog" className="text-primary font-semibold hover:underline">← Kembali ke Katalog</Link>
+        <Link to="/katalog" className="text-primary font-semibold hover:underline">
+          ← Kembali ke Katalog
+        </Link>
       </div>
     )
   }
@@ -79,17 +88,26 @@ const DetailBuku = () => {
                 <span className="text-xs font-semibold bg-violet-50 text-primary px-3 py-1 rounded-full">
                   {book.categoryName}
                 </span>
-                <span className={`text-xs font-semibold px-3 py-1 rounded-full ${tersedia ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                <span
+                  className={`text-xs font-semibold px-3 py-1 rounded-full ${
+                    tersedia ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                  }`}
+                >
                   {statusLabel}
                 </span>
               </div>
 
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-gray-900">{book.title}</h1>
-              <p className="text-base text-gray-600 mt-1">Penulis: <span className="font-medium text-gray-800">{book.author}</span></p>
-              <p className="text-xs text-gray-500 mt-1">{book.publisher} · {book.year} · ISBN {book.isbn}</p>
+              <p className="text-base text-gray-600 mt-1">
+                Penulis: <span className="font-medium text-gray-800">{book.author}</span>
+              </p>
+              <p className="text-xs text-gray-500 mt-1">
+                {book.publisher} · {book.year} · ISBN {book.isbn}
+              </p>
 
               <p className="text-sm text-gray-500 mt-5 leading-relaxed">
-                {book.description || `Buku kategori ${book.categoryName} karya ${book.author} tersedia dalam koleksi digital PustaLoka.`}
+                {book.description ||
+                  `Buku kategori ${book.categoryName} karya ${book.author} tersedia dalam koleksi digital PustaLoka.`}
               </p>
             </div>
 
@@ -105,13 +123,28 @@ const DetailBuku = () => {
                 </a>
               )}
 
-              <button
-                onClick={handlePinjam}
-                disabled={!tersedia || borrowing}
-                className="border border-gray-300 hover:border-primary text-gray-700 hover:text-primary disabled:opacity-50 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer"
-              >
-                {borrowing ? 'Memproses...' : tersedia ? 'Pinjam Buku (7 Hari)' : 'Stok Habis'}
-              </button>
+              {isAdmin ? (
+                <Link
+                  to="/admin/buku"
+                  className="border border-gray-300 hover:border-primary text-gray-700 hover:text-primary px-5 py-2.5 rounded-xl text-sm font-semibold transition-all"
+                >
+                  Kelola di Halaman Admin
+                </Link>
+              ) : (
+                <button
+                  onClick={handlePinjam}
+                  disabled={!tersedia || borrowing}
+                  className="border border-gray-300 hover:border-primary text-gray-700 hover:text-primary disabled:opacity-50 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer"
+                >
+                  {borrowing
+                    ? 'Memproses...'
+                    : !tersedia
+                    ? 'Stok Habis'
+                    : isAuthenticated
+                    ? 'Pinjam Buku (7 Hari)'
+                    : 'Masuk untuk Meminjam'}
+                </button>
+              )}
             </div>
           </div>
         </div>

@@ -27,7 +27,14 @@ function App() {
           <Route path="/masuk" element={<Masuk />} />
           <Route path="/daftar" element={<Daftar />} />
           <Route path="/profil" element={<ProtectedRoute><Profil /></ProtectedRoute>} />
-          <Route path="/riwayat" element={<ProtectedRoute><RiwayatPeminjaman /></ProtectedRoute>} />
+          <Route
+            path="/riwayat"
+            element={
+              <ProtectedRoute allowedRoles={['member']}>
+                <RiwayatPeminjaman />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/admin" element={<AdminRoute><Dasbor /></AdminRoute>} />
           <Route path="/admin/buku" element={<AdminRoute><KelolaBuku /></AdminRoute>} />
           <Route path="/admin/peminjaman" element={<AdminRoute><KelolaPeminjaman /></AdminRoute>} />

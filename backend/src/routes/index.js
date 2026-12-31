@@ -52,7 +52,9 @@ router.delete('/books/:id', ...admin, validate({ params: idParam }), books.remov
 router.post('/borrowings', authenticate, requireRole('member'), validate({ body: createBorrowingBody }), borrowings.create);
 router.get('/borrowings/me', authenticate, validate({ query: listBorrowingsQuery }), borrowings.listMine);
 router.get('/borrowings', ...admin, validate({ query: listBorrowingsQuery }), borrowings.listAll);
-router.patch('/borrowings/:id/return', authenticate, validate({ params: idParam }), borrowings.giveBack);
+router.patch('/borrowings/:id/request-return', authenticate, requireRole('member'), validate({ params: idParam }), borrowings.requestReturn);
+router.patch('/borrowings/:id/return', ...admin, validate({ params: idParam }), borrowings.giveBack);
+router.patch('/borrowings/:id/reject-return', ...admin, validate({ params: idParam }), borrowings.rejectReturn);
 
 // Dasbor admin
 router.get('/admin/stats', ...admin, borrowings.stats);
