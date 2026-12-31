@@ -15,8 +15,13 @@ if (env.TRUST_PROXY > 0) app.set('trust proxy', env.TRUST_PROXY);
 app.use(helmet());
 app.use(
   cors({
-    origin: env.corsOrigins,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+    origin(origin, callback) {
+      // Izinkan request non-browser (health check, curl, server-to-server)
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, '');
+      return callback(null, env.corsOrigins.includes(normalized));
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     maxAge: 600,
   })
@@ -26,7 +31,12 @@ app.use(express.json({ limit: '100kb' }));
 
 app.use(
   '/api',
-  rateLimit({ windowMs: 15 * 60 * 1000, limit: env.NODE_ENV === 'test' ? 100000 : 600, standardHeaders: 'draft-7', legacyHeaders: false }),
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: env.NODE_ENV === 'test' ? 100000 : 600,
+    standardHeaders: 'draft-7',
+    legacyHeaders: false,
+  }),
   routes
 );
 
