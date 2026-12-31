@@ -1,37 +1,74 @@
-// Membuat backend/.env dari .env.example dengan secret acak, atau merotasi JWT_SECRET.
-//   npm run env:init                 -> buat .env baru (menolak menimpa .env yang sudah ada)
-//   npm run env:init -- --rotate     -> ganti HANYA JWT_SECRET pada .env yang ada (semua sesi login lama tidak berlaku)
-import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const examplePath = new URL('../.env.example', import.meta.url);
-const envPath = new URL('../.env', import.meta.url);
-const rotate = process.argv.includes('--rotate');
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const backendDir = path.resolve(__dirname, '..');
+const envPath = path.join(backendDir, '.env');
+const examplePath = path.join(backendDir, '.env.example');
 
-const secret = (bytes) => randomBytes(bytes).toString('hex');
-const setVar = (text, key, value) => {
-  const re = new RegExp(`^${key}=.*$`, 'm');
-  return re.test(text) ? text.replace(re, `${key}=${value}`) : `${text.replace(/\s*$/, '')}\n${key}=${value}\n`;
-};
+const isRotate = process.argv.includes('--rotate');
+const randomHex = (bytes = 32) => crypto.randomBytes(bytes).toString('hex');
+const randomPass = () => crypto.randomBytes(18).toString('base64url');
 
-if (rotate) {
-  if (!existsSync(envPath)) {
-    console.error('.env belum ada. Jalankan `npm run env:init` tanpa --rotate.');
-    process.exit(1);
+const FALLBACK_TEMPLATE = `NODE_ENV=development
+PORT=5000
+TRUST_PROXY=0
+
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=elibrary
+DB_USER=pustaloka_app
+DB_PASSWORD=GANTI_PASSWORD_APP
+DB_MIGRATE_USER=pustaloka_migrator
+DB_MIGRATE_PASSWORD=GANTI_PASSWORD_MIGRATOR
+DB_SSL=false
+DB_SSL_CA=
+
+JWT_SECRET=GANTI_DENGAN_STRING_ACAK_MINIMAL_32_KARAKTER
+BCRYPT_ROUNDS=10
+
+CORS_ORIGIN=http://localhost:5173
+
+LOAN_DAYS=7
+MAX_ACTIVE_LOANS=3
+BLOCK_IF_OVERDUE=true
+`;
+
+function setEnvKey(content, key, value) {
+  const pattern = new RegExp(`^${key}=.*$`, 'm');
+  if (pattern.test(content)) {
+    return content.replace(pattern, `${key}=${value}`);
   }
-  await writeFile(envPath, setVar(await readFile(envPath, 'utf8'), 'JWT_SECRET', secret(48)));
-  console.log('JWT_SECRET diganti. Restart server; semua token login lama menjadi tidak valid.');
-} else {
-  if (existsSync(envPath)) {
-    console.error('.env sudah ada, tidak ditimpa. Pakai --rotate untuk mengganti JWT_SECRET saja.');
-    process.exit(1);
-  }
-  let text = await readFile(examplePath, 'utf8');
-  text = setVar(text, 'JWT_SECRET', secret(48));
-  text = setVar(text, 'DB_PASSWORD', secret(24));
-  text = setVar(text, 'DB_MIGRATE_PASSWORD', secret(24));
-  await writeFile(envPath, text, { mode: 0o600 });
-  console.log('.env dibuat dengan JWT_SECRET dan password DB acak.');
-  console.log('Berikutnya: npm run db:setup-users  ->  npm run db:reset');
+  return `${content.replace(/\n*$/, '\n')}${key}=${value}\n`;
 }
+
+if (isRotate) {
+  if (!fs.existsSync(envPath)) {
+    console.error('File backend/.env tidak ditemukan. Jalankan "npm run env:init" dulu.');
+    process.exit(1);
+  }
+  let content = fs.readFileSync(envPath, 'utf8').replace(/\r\n/g, '\n');
+  content = setEnvKey(content, 'JWT_SECRET', randomHex(32));
+  fs.writeFileSync(envPath, content, 'utf8');
+  console.log('JWT_SECRET berhasil dirotasi. Semua sesi login lama tidak berlaku.');
+  process.exit(0);
+}
+
+if (fs.existsSync(envPath)) {
+  console.log('File backend/.env sudah ada (tidak ditimpa). Gunakan "npm run env:init -- --rotate" untuk mengganti JWT_SECRET.');
+  process.exit(0);
+}
+
+const rawTemplate = fs.existsSync(examplePath)
+  ? fs.readFileSync(examplePath, 'utf8')
+  : FALLBACK_TEMPLATE;
+
+let content = rawTemplate.replace(/\r\n/g, '\n');
+content = setEnvKey(content, 'JWT_SECRET', randomHex(32));
+content = setEnvKey(content, 'DB_PASSWORD', randomPass());
+content = setEnvKey(content, 'DB_MIGRATE_PASSWORD', randomPass());
+
+fs.writeFileSync(envPath, content, 'utf8');
+console.log('File backend/.env berhasil dibuat dengan JWT_SECRET dan password DB acak.');
